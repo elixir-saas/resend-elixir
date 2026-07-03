@@ -1,7 +1,7 @@
 defmodule Resend.MixProject do
   use Mix.Project
 
-  @version "0.4.4"
+  @version "1.0.0-rc.3"
   @source_url "https://github.com/elixir-saas/resend-elixir"
 
   def project do
@@ -53,8 +53,9 @@ defmodule Resend.MixProject do
   defp deps do
     [
       {:swoosh, "~> 1.3"},
-      {:tesla, "~> 1.5"},
-      {:hackney, "~> 1.9"},
+      {:req, "~> 0.5"},
+      {:jason, "~> 1.0"},
+      {:plug, "~> 1.0", only: :test},
       {:dialyxir, "~> 1.2", only: :dev, runtime: false},
       {:ex_doc, ">= 0.0.0", only: :dev, runtime: false}
     ]
@@ -76,14 +77,36 @@ defmodule Resend.MixProject do
     [
       "Core API": [
         Resend.ApiKeys,
+        Resend.Audiences,
+        Resend.Broadcasts,
+        Resend.Contacts,
+        Resend.ContactProperties,
         Resend.Domains,
-        Resend.Emails
+        Resend.Emails,
+        Resend.ReceivedEmails,
+        Resend.Segments,
+        Resend.Templates,
+        Resend.Topics,
+        Resend.Webhooks
       ],
       "Response Structs": [
         Resend.ApiKeys.ApiKey,
+        Resend.Audiences.Audience,
+        Resend.Broadcasts.Broadcast,
+        Resend.Contacts.Contact,
+        Resend.Contacts.TopicSubscription,
+        Resend.ContactProperties.ContactProperty,
         Resend.Domains.Domain,
         Resend.Domains.Domain.Record,
+        Resend.Emails.Attachment,
+        Resend.Emails.BatchResponse,
         Resend.Emails.Email,
+        Resend.Emails.Tag,
+        Resend.ReceivedEmails.ReceivedEmail,
+        Resend.Segments.Segment,
+        Resend.Templates.Template,
+        Resend.Topics.Topic,
+        Resend.Webhooks.Webhook,
         Resend.Empty,
         Resend.Error,
         Resend.List
@@ -93,7 +116,7 @@ defmodule Resend.MixProject do
       ],
       "API Client": [
         Resend.Client,
-        Resend.Client.TeslaClient
+        Resend.Client.ReqClient
       ],
       Utilities: [
         Resend.Util

@@ -4,7 +4,9 @@ defmodule Resend.Emails.Email do
   """
 
   alias Resend.Emails.Attachment
+  alias Resend.Emails.Tag
   alias Resend.Util
+  alias Resend.Castable
 
   @behaviour Resend.Castable
 
@@ -20,7 +22,9 @@ defmodule Resend.Emails.Email do
           text: String.t() | nil,
           html: String.t() | nil,
           attachments: list(Attachment.t()) | nil,
+          tags: list(Tag.t()) | nil,
           last_event: String.t() | nil,
+          scheduled_at: DateTime.t() | nil,
           created_at: DateTime.t() | nil
         }
 
@@ -37,7 +41,9 @@ defmodule Resend.Emails.Email do
     :text,
     :html,
     :attachments,
+    :tags,
     :last_event,
+    :scheduled_at,
     :created_at
   ]
 
@@ -55,8 +61,13 @@ defmodule Resend.Emails.Email do
       text: map["text"],
       html: map["html"],
       attachments: map["attachments"],
+      tags: cast_tags(map["tags"]),
       last_event: map["last_event"],
+      scheduled_at: Util.parse_iso8601(map["scheduled_at"]),
       created_at: Util.parse_iso8601(map["created_at"])
     }
   end
+
+  defp cast_tags(nil), do: nil
+  defp cast_tags(tags), do: Castable.cast_list(Tag, tags)
 end
