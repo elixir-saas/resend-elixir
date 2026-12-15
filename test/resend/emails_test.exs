@@ -133,8 +133,40 @@ defmodule Resend.EmailsTest do
       assert is_binary(json)
 
       decoded = Jason.decode!(json)
-      # nil fields are encoded as null in JSON
-      assert decoded["content_id"] == nil
+      # Resend rejects `null` for content_id, so nil fields must be omitted
+      refute Map.has_key?(decoded, "content_id")
+    end
+
+    test "Sends regular (non-inline) Swoosh attachment without content_id", context do
+      email =
+        Swoosh.Email.new()
+        |> Swoosh.Email.to(context.to)
+        |> Swoosh.Email.from(context.from)
+        |> Swoosh.Email.subject("Invite")
+        |> Swoosh.Email.text_body("See attached")
+        |> Swoosh.Email.attachment(
+          Swoosh.Attachment.new(
+            {:data, "BEGIN:VCALENDAR"},
+            filename: "invite.ics",
+            content_type: "text/calendar"
+          )
+        )
+
+      Req.Test.stub(Resend.ReqStub, fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        body = Jason.decode!(body)
+
+        # Resend rejects `"content_id": null`, so the key must be absent
+        assert [attachment] = body["attachments"]
+        refute Map.has_key?(attachment, "content_id")
+        assert attachment["filename"] == "invite.ics"
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, Jason.encode!(%{"id" => context.sent_email_id}))
+      end)
+
+      assert {:ok, _} = Resend.Swoosh.Adapter.deliver(email, api_key: context.api_key)
     end
 
     test "Sends email with inline attachment via Swoosh adapter", context do
