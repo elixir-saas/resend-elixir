@@ -9,7 +9,7 @@ defmodule Resend.Emails.Attachment do
           content_type: String.t() | nil,
           filename: String.t() | nil,
           content_id: String.t() | nil,
-          path: String.t()
+          path: String.t() | nil
         }
 
   defstruct [
@@ -17,7 +17,7 @@ defmodule Resend.Emails.Attachment do
     :content_type,
     :filename,
     :content_id,
-    path: ""
+    :path
   ]
 
   @impl true

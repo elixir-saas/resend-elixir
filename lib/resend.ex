@@ -10,6 +10,7 @@ defmodule Resend do
             {:api_key, String.t()}
             | {:base_url, String.t()}
             | {:client, atom()}
+            | {:req_options, Keyword.t()}
           )
 
   @doc """
@@ -40,6 +41,16 @@ defmodule Resend do
   HTTP client used by Resend, configure the `:client` option. By default, this library
   uses [Req](https://github.com/wojtekmach/req), but changing it is as easy as
   defining your own client module. See the `Resend.Client` module docs for more info.
+
+  Extra options can be passed to every `Req` request with `:req_options`, for example
+  to change timeouts or retry behavior:
+
+  ```ex
+  client = Resend.client(api_key: "re_1234567", req_options: [receive_timeout: 30_000])
+  Resend.Emails.send(client, %{...})
+  ```
+
+  The same `:req_options` key works in application config and in Swoosh mailer config.
   """
   @spec config() :: config()
   def config() do

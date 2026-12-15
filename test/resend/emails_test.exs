@@ -159,7 +159,46 @@ defmodule Resend.EmailsTest do
         # Resend rejects `"content_id": null`, so the key must be absent
         assert [attachment] = body["attachments"]
         refute Map.has_key?(attachment, "content_id")
+        refute Map.has_key?(attachment, "path")
         assert attachment["filename"] == "invite.ics"
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, Jason.encode!(%{"id" => context.sent_email_id}))
+      end)
+
+      assert {:ok, _} = Resend.Swoosh.Adapter.deliver(email, api_key: context.api_key)
+    end
+
+    test "Swoosh adapter passes Resend provider options", context do
+      email =
+        Swoosh.Email.new()
+        |> Swoosh.Email.to(context.to)
+        |> Swoosh.Email.from(context.from)
+        |> Swoosh.Email.put_provider_option(:template, %{
+          id: "order-confirmation",
+          variables: %{PRODUCT: "Vintage Macintosh", PRICE: 499}
+        })
+        |> Swoosh.Email.put_provider_option(:tags, [%{name: "category", value: "orders"}])
+        |> Swoosh.Email.put_provider_option(:scheduled_at, "in 1 hour")
+        |> Swoosh.Email.put_provider_option(:topic_id, "topic_123")
+        |> Swoosh.Email.put_provider_option(:unknown, "ignored")
+
+      Req.Test.stub(Resend.ReqStub, fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        body = Jason.decode!(body)
+
+        assert body["template"] == %{
+                 "id" => "order-confirmation",
+                 "variables" => %{"PRODUCT" => "Vintage Macintosh", "PRICE" => 499}
+               }
+
+        assert body["tags"] == [%{"name" => "category", "value" => "orders"}]
+        assert body["scheduled_at"] == "in 1 hour"
+        assert body["topic_id"] == "topic_123"
+        refute Map.has_key?(body, "unknown")
+        refute Map.has_key?(body, "html")
+        refute Map.has_key?(body, "text")
 
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
