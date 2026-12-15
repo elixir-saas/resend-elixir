@@ -26,7 +26,7 @@ Install by adding `resend` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:resend, "~> 0.4.5"}
+    {:resend, "~> 1.0"}
   ]
 end
 ```
@@ -55,7 +55,7 @@ Elixir script example:
 ```ex
 # Save this file as `resend.exs`, run it with `elixir resend.exs`
 Mix.install([
-  {:resend, "~> 0.4.5"}
+  {:resend, "~> 1.0"}
 ])
 
 # Replace with your API key
@@ -81,6 +81,19 @@ possible. All you have to do is configure your Mailer:
 config :my_app, MyApp.Mailer,
   adapter: Resend.Swoosh.Adapter,
   api_key: "re_123456789"
+```
+
+Resend-specific options such as templates, tags and scheduling can be set with
+`Swoosh.Email.put_provider_option/3`:
+
+```ex
+import Swoosh.Email
+
+new()
+|> from({"Acme", "onboarding@example.com"})
+|> to("user@example.com")
+|> put_provider_option(:template, %{id: "order-confirmation", variables: %{PRICE: 499}})
+|> MyApp.Mailer.deliver()
 ```
 
 View additional documentation at <https://hexdocs.pm/resend/Resend.Swoosh.Adapter.html>.

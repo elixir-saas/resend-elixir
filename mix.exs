@@ -1,7 +1,7 @@
 defmodule Resend.MixProject do
   use Mix.Project
 
-  @version "1.0.0-rc.3"
+  @version "1.0.0"
   @source_url "https://github.com/elixir-saas/resend-elixir"
 
   def project do
@@ -31,6 +31,7 @@ defmodule Resend.MixProject do
       ],
       links: %{
         "GitHub" => @source_url,
+        "Changelog" => "https://hexdocs.pm/resend/changelog.html",
         "Resend" => "https://resend.com/",
         "Elixir Example" => "https://github.com/resendlabs/resend-elixir-example",
         "Phoenix Example" => "https://github.com/resendlabs/resend-phoenix-example"
@@ -53,7 +54,7 @@ defmodule Resend.MixProject do
   defp deps do
     [
       {:swoosh, "~> 1.3"},
-      {:req, "~> 0.5"},
+      {:req, "~> 0.5 or ~> 0.6 or ~> 0.7"},
       {:jason, "~> 1.0"},
       {:plug, "~> 1.0", only: :test},
       {:dialyxir, "~> 1.2", only: :dev, runtime: false},
@@ -64,7 +65,9 @@ defmodule Resend.MixProject do
   defp docs() do
     [
       extras: [
-        "README.md": [title: "Overview"]
+        "README.md": [title: "Overview"],
+        "CHANGELOG.md": [title: "Changelog"],
+        LICENSE: [title: "License"]
       ],
       main: "readme",
       source_url: @source_url,
